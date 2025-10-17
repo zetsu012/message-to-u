@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Message From Honey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f5e6d3 0%, #e8d4ba 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        h1 {
+            color: #8b6f47;
+            font-size: 1.8rem;
+            text-align: center;
+            margin: 30px 0 40px 0;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: lowercase;
+            font-style: italic;
+            transition: opacity 0.5s ease;
+        }
+
+        h1.hidden {
+            opacity: 0;
+        }
+
+        .envelope-container {
+            position: absolute;
+            width: 280px;
+            height: 200px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: opacity 0.8s ease, transform 0.3s ease;
+            z-index: 10;
+        }
+
+        .envelope-container:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        .envelope-container.clicked {
+            pointer-events: none;
+        }
+
+        .envelope-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: vibrate 0.5s ease-in-out infinite;
+        }
+
+        .envelope-container.clicked .envelope {
+            animation: none;
+        }
+
+        @keyframes vibrate {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-2deg); }
+            75% { transform: rotate(2deg); }
+        }
+
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #d4a574;
+            clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+            z-index: 1;
+        }
+
+        .envelope-front {
+            position: absolute;
+            width: 100%;
+            height: 60%;
+            bottom: 0;
+            background: #c89968;
+            z-index: 3;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            width: 100%;
+            height: 60%;
+            top: 0;
+            background: #b8875a;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top center;
+            z-index: 4;
+            transition: transform 1s ease;
+        }
+
+        .envelope-container.clicked .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .click-text {
+            position: absolute;
+            bottom: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #8b6f47;
+            font-size: 0.9rem;
+            font-style: italic;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            z-index: 9;
+        }
+
+        .click-text.hidden {
+            opacity: 0;
+        }
+
+        .heart {
+            color: #d4756f;
+            font-size: 1.2rem;
+        }
+
+        .paper-container {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+            z-index: 5;
+        }
+
+        .paper-container.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .paper {
+            flex: 1;
+            background: #fffef7;
+            padding: 60px 25px 100px 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            overflow-y: auto;
+            transform: translateY(-100%);
+            transition: transform 1.2s ease;
+        }
+
+        .paper-container.visible .paper {
+            transform: translateY(0);
+        }
+
+        .paper p {
+            color: #4a4a4a;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            text-align: justify;
+            font-family: 'Courier New', monospace;
+        }
+
+        .paper-header {
+            color: #8b6f47;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            font-style: italic;
+        }
+
+        .button-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            gap: 15px;
+            padding: 20px 25px;
+            background: linear-gradient(to top, #f5e6d3 80%, transparent);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 20;
+        }
+
+        .button-container.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #8b6f47;
+            background: #fffef7;
+            color: #8b6f47;
+            font-size: 1rem;
+            font-family: 'Georgia', serif;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-button:hover {
+            background: #8b6f47;
+            color: #fffef7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .audio-container {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #8b6f47 0%, #6b5436 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 30;
+        }
+
+        .audio-container.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .audio-player-wrapper {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .audio-title {
+            color: #fffef7;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .audio-icon {
+            font-size: 5rem;
+            color: #fffef7;
+            margin-bottom: 40px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        audio {
+            width: 90%;
+            max-width: 350px;
+            margin-bottom: 30px;
+        }
+
+        .audio-back-button {
+            padding: 12px 30px;
+            border: 2px solid #fffef7;
+            background: rgba(255,254,247,0.1);
+            color: #fffef7;
+            font-size: 1rem;
+            font-family: 'Georgia', serif;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .audio-back-button:hover {
+            background: rgba(255,254,247,0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <h1 id="heading">a message from honey</h1>
+    
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope">
+            <div class="envelope-back"></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+        </div>
+    </div>
+    
+    <p class="click-text" id="clickText">click to open <span class="heart">♥</span></p>
+
+    <div class="paper-container" id="paperContainer">
+        <div class="paper">
+            <div class="paper-header">a message from honey <span class="heart">♥</span></div>
+            
+            <p>Honestly, I don't even know how to put into words what I am feeling right now. Seeing you again after all this time felt like a dream I never wanted to wake up from. I am so incredibly happy that we finally got to be together, to see your smile in person, to hear your voice right beside me, to feel your presence and realize that this isn't just a screen anymore.</p>
+            
+            <p>At the same time, it hurts so much knowing that I have to leave again. It is crazy how the same moments that made me so happy are now the ones that make me ache because I already miss you even before saying goodbye. These days we spent together felt so peaceful and so right, like the world finally made sense when you were near.</p>
+            
+            <p>You have no idea how much I will hold onto every little moment, the way you laugh, the way your eyes light up when you talk, the warmth of your hand in mine. Every memory with you is something I will replay over and over until we meet again.</p>
+            
+            <p>Time went by way too fast, but I am endlessly grateful for every second we had. You made everything feel like home. Even when we are miles apart, you will always be in my thoughts, in my heart, and in everything I do. I will keep missing you in all the quiet moments, and I will keep counting down the days until I can see you again.</p>
+            
+            <p>You are my favorite part of every day, no matter the distance. I love you more than words can ever capture, and I cannot wait until the next time I get to hold you again.</p>
+            
+            <p style="text-align: right; margin-top: 20px;"><span class="heart">♥</span></p>
+        </div>
+    </div>
+
+    <div class="button-container" id="buttonContainer">
+        <button class="nav-button" id="backButton">Back</button>
+        <button class="nav-button" id="nextButton">Next</button>
+    </div>
+
+    <div class="audio-container" id="audioContainer">
+        <div class="audio-player-wrapper">
+            <div class="audio-title">a voice note for you <span class="heart">♥</span></div>
+            <div class="audio-icon">🎵</div>
+            <audio id="audioPlayer" controls>
+                <source src="audio.mp4" type="audio/mp4">
+                <source src="audio.m4a" type="audio/mp4">
+                Your browser does not support the audio element.
+            </audio>
+            <div>
+                <button class="audio-back-button" id="audioBackButton">← Back to Letter</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const heading = document.getElementById('heading');
+        const clickText = document.getElementById('clickText');
+        const paperContainer = document.getElementById('paperContainer');
+        const buttonContainer = document.getElementById('buttonContainer');
+        const backButton = document.getElementById('backButton');
+        const nextButton = document.getElementById('nextButton');
+        const audioContainer = document.getElementById('audioContainer');
+        const audioBackButton = document.getElementById('audioBackButton');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        // Open envelope and show paper
+        envelopeContainer.addEventListener('click', function() {
+            this.classList.add('clicked');
+            heading.classList.add('hidden');
+            clickText.classList.add('hidden');
+            
+            setTimeout(() => {
+                this.classList.add('hidden');
+                paperContainer.classList.add('visible');
+                
+                setTimeout(() => {
+                    buttonContainer.classList.add('visible');
+                }, 800);
+            }, 1200);
+        });
+
+        // Back button - return to envelope
+        backButton.addEventListener('click', function() {
+            buttonContainer.classList.remove('visible');
+            paperContainer.classList.remove('visible');
+            
+            setTimeout(() => {
+                envelopeContainer.classList.remove('hidden');
+                envelopeContainer.classList.remove('clicked');
+                heading.classList.remove('hidden');
+                clickText.classList.remove('hidden');
+            }, 800);
+        });
+
+        // Next button - show audio player
+        nextButton.addEventListener('click', function() {
+            buttonContainer.classList.remove('visible');
+            paperContainer.classList.remove('visible');
+            
+            setTimeout(() => {
+                audioContainer.classList.add('visible');
+            }, 500);
+        });
+
+        // Audio back button - return to paper
+        audioBackButton.addEventListener('click', function() {
+            audioPlayer.pause();
+            audioContainer.classList.remove('visible');
+            
+            setTimeout(() => {
+                paperContainer.classList.add('visible');
+                setTimeout(() => {
+                    buttonContainer.classList.add('visible');
+                }, 300);
+            }, 500);
+        });
+    </script>
+</body>
+</html>
